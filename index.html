@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceAI | Next Gen Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-background">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <nav class="sidebar glass-panel">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 5L20 35" stroke="url(#logo-gradient)" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M10 15L10 25" stroke="url(#logo-gradient)" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M30 15L30 25" stroke="url(#logo-gradient)" stroke-width="4" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="logo-gradient" x1="20" y1="5" x2="20" y2="35" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#4facfe"/>
+                                <stop offset="1" stop-color="#00f2fe"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="logo-text">VoiceAI</span>
+            </div>
+            
+            <div class="nav-actions">
+                <button class="nav-btn" onclick="clearChat()" title="New Chat">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <button class="nav-btn" onclick="exportChat()" title="Export Chat">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </button>
+                <button class="nav-btn" onclick="toggleTheme()" id="themeToggle" title="Toggle Theme">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+                <div class="spacer"></div>
+                <button class="nav-btn settings-trigger" onclick="toggleSettings()" title="Settings">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Chat Area -->
+        <main class="chat-interface glass-panel">
+            <div id="chatMessages" class="chat-messages">
+                <div class="welcome-message">
+                    <div class="welcome-visual">
+                        <div class="visual-circle"></div>
+                        <div class="visual-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <h2>Hello, I'm VoiceAI</h2>
+                    <p>Ready to assist you. Tap the microphone to start.</p>
+                    <div class="quick-actions">
+                        <button class="chip-btn" onclick="sendQuickMessage('Tell me a joke')">😄 Tell me a joke</button>
+                        <button class="chip-btn" onclick="sendQuickMessage('What can you help me with?')">💡 Capabilities</button>
+                        <button class="chip-btn" onclick="sendQuickMessage('Give me a productivity tip')">⚡ Productivity</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-zone glass-panel-inner">
+                <div class="input-wrapper">
+                    <input type="text" id="textInput" placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+                    <button class="send-btn" onclick="sendTextMessage()" title="Send">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
+                </div>
+                
+                <div class="voice-controls">
+                    <button id="listenBtn" class="mic-btn" onclick="toggleListening()">
+                        <div class="mic-waves">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <svg id="micIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="23"/>
+                            <line x1="8" y1="23" x2="16" y2="23"/>
+                        </svg>
+                    </button>
+                    <div id="listeningIndicator" class="status-pill hidden">
+                        <span class="pulse-dot"></span>
+                        <span id="listenText">Listening...</span>
+                    </div>
+                    
+                    <div class="secondary-controls">
+                        <button class="icon-toggle" onclick="toggleContinuousMode()" id="continuousModeBtn" title="Continuous Mode">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                        </button>
+                        <button class="icon-toggle" onclick="toggleVoice()" id="voiceToggle" title="Voice Response">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsPanel" class="settings-modal">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button class="close-btn" onclick="toggleSettings()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="settings-group">
+                    <h3><span class="icon">🎤</span> Microphone</h3>
+                    <div class="status-row">
+                        <div class="permission-status" id="micPermissionStatus">
+                            <span class="status-dot" id="permissionDot"></span>
+                            <span id="permissionText">Checking...</span>
+                        </div>
+                        <button class="btn-small" onclick="requestMicPermission()">Grant Access</button>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3><span class="icon">🔑</span> API Configuration</h3>
+                    <div class="input-group">
+                        <label for="apiKey">OpenRouter API Key</label>
+                        <input type="password" id="apiKey" placeholder="sk-or-v1-...">
+                    </div>
+                    <div class="input-group">
+                        <label for="modelName">Model</label>
+                        <input type="text" id="modelName" value="openai/gpt-4o" placeholder="e.g. openai/gpt-4o">
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3><span class="icon">🧠</span> Persona</h3>
+                    <div class="input-group">
+                        <label for="userRole">Role Description</label>
+                        <textarea id="userRole" rows="2" placeholder="e.g. Senior Developer"></textarea>
+                    </div>
+                    <div class="row-inputs">
+                        <div class="input-group">
+                            <label for="responseLength">Length</label>
+                            <select id="responseLength">
+                                <option value="short">Short</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="long">Long</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="language">Language</label>
+                            <select id="language">
+                                <option value="en">English</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                                <option value="de">German</option>
+                                <option value="it">Italian</option>
+                                <option value="pt">Portuguese</option>
+                                <option value="zh">Chinese</option>
+                                <option value="ja">Japanese</option>
+                                <option value="ko">Korean</option>
+                                <option value="ar">Arabic</option>
+                                <option value="hi">Hindi</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="saveHistory" checked>
+                        <span>Save conversation history</span>
+                    </label>
+                    <button class="btn-outline" onclick="loadHistory()">Load Last Session</button>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <div id="connectionStatus" class="status-text"></div>
+                <div class="action-buttons">
+                    <button class="btn-secondary" onclick="testConnection()">Test Connection</button>
+                    <button class="btn-primary" onclick="saveSettings()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden elements for state management if needed -->
+    <span id="themeStatus" style="display:none;">Dark</span>
+    <span id="voiceStatus" style="display:none;">Voice Off</span>
+
+    <script src="app.js"></script>
+</body>
+</html>
