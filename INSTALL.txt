@@ -1,0 +1,110 @@
+================================================================================
+                    VOICEAI DESKTOP - INSTALLATION GUIDE
+================================================================================
+
+STEP 1: INSTALL PYTHON (If not already installed)
+--------------------------------------------------
+1. Go to: https://www.python.org/downloads/
+2. Download Python 3.8 or higher
+3. Run the installer
+4. ✅ IMPORTANT: Check "Add Python to PATH"
+5. Click "Install Now"
+6. Restart your computer
+
+
+STEP 2: RUN THE APPLICATION
+--------------------------------------------------
+Option A - Easy Way:
+   • Double-click "run.bat"
+   • Wait for dependencies to install (first time only)
+   • Application will open automatically
+
+Option B - Manual Way:
+   • Open Command Prompt in this folder
+   • Type: pip install -r requirements.txt
+   • Type: python app.py
+
+
+STEP 3: CONFIGURE API KEY
+--------------------------------------------------
+1. Visit: https://openrouter.ai/keys
+2. Sign up for free account
+3. Create an API key
+4. In VoiceAI app, click Settings (⚙️)
+5. Paste your API key
+6. Choose a model (e.g., openai/gpt-4o)
+7. Click "Save Settings"
+
+
+STEP 4: GRANT MICROPHONE ACCESS
+--------------------------------------------------
+1. When prompted, click "Grant Access"
+2. Allow microphone permissions
+3. You're ready to use voice features!
+
+
+================================================================================
+                        CREATING STANDALONE .EXE
+================================================================================
+
+Want to create a single .exe file that works without Python?
+
+1. Double-click "build.bat"
+2. Wait for build to complete (5-10 minutes)
+3. Find "VoiceAI.exe" in the "dist" folder
+4. Copy this .exe anywhere - it works standalone!
+
+
+================================================================================
+                            QUICK TIPS
+================================================================================
+
+• Create Desktop Shortcut: Double-click "create_shortcut.bat"
+• Read Full Guide: Open "README.md"
+• Quick Start: Open "QUICKSTART.md"
+• Project Info: Open "PROJECT_SUMMARY.md"
+
+
+================================================================================
+                          TROUBLESHOOTING
+================================================================================
+
+Problem: "Python not found"
+Solution: Reinstall Python with "Add to PATH" checked
+
+Problem: "Module not found"
+Solution: Run: pip install -r requirements.txt
+
+Problem: Application won't start
+Solution: Check if port 8080 is free, close other apps
+
+Problem: Microphone not working
+Solution: Check Windows microphone settings and permissions
+
+Problem: API errors
+Solution: Verify API key, check internet connection
+
+
+================================================================================
+                          SYSTEM REQUIREMENTS
+================================================================================
+
+• Operating System: Windows 10 or Windows 11
+• RAM: 4GB minimum (8GB recommended)
+• Disk Space: 500MB free space
+• Internet: Required for AI responses
+• Browser: Chrome or Edge (pre-installed on Windows)
+
+
+================================================================================
+                              SUPPORT
+================================================================================
+
+For detailed documentation, see README.md
+For quick start guide, see QUICKSTART.md
+For project details, see PROJECT_SUMMARY.md
+
+
+================================================================================
+                        ENJOY VOICEAI! 🎉
+================================================================================

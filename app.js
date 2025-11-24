@@ -13,6 +13,7 @@ let isDarkTheme = false;
 let continuousMode = false;
 let isSpeaking = false;
 let fullConversationHistory = [];
+let shouldAutoRestart = true; // Flag to control auto-restart in continuous mode
 
 // Initialize Speech Recognition
 function initSpeechRecognition() {
@@ -66,17 +67,19 @@ function initSpeechRecognition() {
         } else if (event.error === 'not-allowed') {
             alert('Microphone access denied. Please allow microphone access in your browser settings.');
             stopListening();
-            if (continuousMode) toggleContinuousMode();
+            if (continuousMode) {
+                stopContinuousListening();
+            }
         } else {
             stopListening();
         }
     };
 
     recognitionInstance.onend = () => {
-        if (continuousMode && isListening && !isSpeaking) {
+        if (continuousMode && isListening && !isSpeaking && shouldAutoRestart) {
             // Auto-restart in continuous mode
             setTimeout(() => {
-                if (continuousMode && isListening && !isSpeaking) {
+                if (continuousMode && isListening && !isSpeaking && shouldAutoRestart) {
                     try {
                         recognition.start();
                     } catch (e) {
@@ -101,6 +104,12 @@ function showInterimTranscript(text) {
     const indicator = document.getElementById('listeningIndicator');
     if (indicator) {
         indicator.innerHTML = `<span class="pulse-dot"></span> "${text}"`;
+    }
+    
+    // Update continuous mode transcript display
+    const transcriptDisplay = document.getElementById('continuousTranscript');
+    if (transcriptDisplay && continuousMode) {
+        transcriptDisplay.textContent = text;
     }
 }
 
@@ -222,22 +231,40 @@ function toggleListening() {
 // Start listening
 function startListening() {
     isListening = true;
-    document.getElementById('listenBtn').classList.add('listening');
-    document.getElementById('listenText').textContent = 'Listening...';
-    document.getElementById('listeningIndicator').classList.remove('hidden');
+    
+    // Update normal mode UI
+    const listenBtn = document.getElementById('listenBtn');
+    const listenText = document.getElementById('listenText');
+    const listeningIndicator = document.getElementById('listeningIndicator');
+    
+    if (listenBtn) listenBtn.classList.add('listening');
+    if (listenText) listenText.textContent = 'Listening...';
+    if (listeningIndicator) listeningIndicator.classList.remove('hidden');
 }
 
 // Stop listening
 function stopListening() {
     isListening = false;
-    document.getElementById('listenBtn').classList.remove('listening');
-    document.getElementById('listenText').textContent = 'Click to Speak';
-    document.getElementById('listeningIndicator').classList.add('hidden');
+    
+    // Update normal mode UI
+    const listenBtn = document.getElementById('listenBtn');
+    const listenText = document.getElementById('listenText');
+    const listeningIndicator = document.getElementById('listeningIndicator');
+    
+    if (listenBtn) listenBtn.classList.remove('listening');
+    if (listenText) listenText.textContent = 'Click to Speak';
+    if (listeningIndicator) listeningIndicator.classList.add('hidden');
 }
 
 // Handle user input
 async function handleUserInput(text) {
     if (!text.trim()) return;
+
+    // Clear continuous mode transcript display
+    const transcriptDisplay = document.getElementById('continuousTranscript');
+    if (transcriptDisplay && continuousMode) {
+        transcriptDisplay.textContent = '';
+    }
 
     // Add user message to chat
     addMessage(text, 'user');
@@ -251,7 +278,7 @@ function addMessage(text, sender, isTyping = false) {
     const chatMessages = document.getElementById('chatMessages');
 
     // Remove welcome message if exists
-    const welcomeMsg = chatMessages.querySelector('.welcome-message');
+    const welcomeMsg = chatMessages.querySelector('.welcome-screen');
     if (welcomeMsg) {
         welcomeMsg.remove();
     }
@@ -463,56 +490,7 @@ async function speakTextAsync(text) {
     return Promise.resolve();
 }
 
-// Toggle continuous mode
-function toggleContinuousMode() {
-    continuousMode = !continuousMode;
-    localStorage.setItem('continuous_mode', continuousMode);
 
-    // Stop current recognition
-    if (isListening) {
-        try {
-            recognition.stop();
-        } catch (e) {
-            console.log('Recognition already stopped');
-        }
-        stopListening();
-    }
-
-    // Reinitialize recognition with new mode
-    recognition = initSpeechRecognition();
-
-    // Update UI
-    updateContinuousModeUI();
-
-    // Auto-start in continuous mode
-    if (continuousMode && apiKey) {
-        setTimeout(() => toggleListening(), 500);
-    }
-}
-
-function updateContinuousModeUI() {
-    const btn = document.getElementById('continuousModeBtn');
-    const listenBtn = document.getElementById('listenBtn');
-    const listenText = document.getElementById('listenText');
-
-    if (btn) {
-        btn.classList.toggle('active', continuousMode);
-        // Icons are handled by CSS/HTML structure or we can update them here if we want to change the icon itself
-        // For now, just toggling active class is enough for the button style
-    }
-
-    if (listenBtn && listenText) {
-        if (continuousMode) {
-            listenBtn.classList.add('continuous-active');
-            listenText.textContent = 'Always Listening';
-        } else {
-            listenBtn.classList.remove('continuous-active');
-            if (!isListening) {
-                listenText.textContent = 'Tap to Speak';
-            }
-        }
-    }
-}
 
 // Toggle voice
 function toggleVoice() {
@@ -525,6 +503,12 @@ function updateVoiceStatus() {
     const statusEl = document.getElementById('voiceStatus');
     if (statusEl) {
         statusEl.textContent = voiceEnabled ? 'Voice On' : 'Voice Off';
+    }
+    
+    // Update button visual state
+    const voiceBtn = document.getElementById('voiceToggle');
+    if (voiceBtn) {
+        voiceBtn.classList.toggle('active', voiceEnabled);
     }
 }
 
@@ -661,22 +645,29 @@ function clearChat() {
 
     const chatMessages = document.getElementById('chatMessages');
     chatMessages.innerHTML = `
-        <div class="welcome-message">
-            <div class="welcome-visual">
-                <div class="visual-circle"></div>
-                <div class="visual-icon">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                    </svg>
-                </div>
+        <div class="welcome-screen">
+            <div class="welcome-icon">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                </svg>
             </div>
-            <h2>Hello, I'm VoiceAI</h2>
-            <p>Ready to assist you. Tap the microphone to start.</p>
-            <div class="quick-actions">
-                <button class="chip-btn" onclick="sendQuickMessage('Tell me a joke')">😄 Tell me a joke</button>
-                <button class="chip-btn" onclick="sendQuickMessage('What can you help me with?')">💡 Capabilities</button>
-                <button class="chip-btn" onclick="sendQuickMessage('Give me a productivity tip')">⚡ Productivity</button>
+            <h1>Welcome to VoiceAI</h1>
+            <p>Your intelligent voice assistant. Start a conversation by speaking or typing.</p>
+            <div class="quick-prompts">
+                <button class="prompt-chip" onclick="sendQuickMessage('Tell me a joke')">
+                    <span class="emoji">😄</span>
+                    <span>Tell me a joke</span>
+                </button>
+                <button class="prompt-chip" onclick="sendQuickMessage('What can you help me with?')">
+                    <span class="emoji">💡</span>
+                    <span>What can you do?</span>
+                </button>
+                <button class="prompt-chip" onclick="sendQuickMessage('Give me a productivity tip')">
+                    <span class="emoji">⚡</span>
+                    <span>Productivity tip</span>
+                </button>
             </div>
         </div>
     `;
@@ -719,7 +710,6 @@ function loadSettings() {
 
     updateVoiceStatus();
     updateThemeStatus();
-    updateContinuousModeUI();
 }
 
 // Request microphone permission
@@ -790,10 +780,188 @@ function updateMicPermissionStatus(state) {
     }
 }
 
+// Tab switching
+function switchTab(tabName) {
+    // Update tab buttons
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+    // Switch input areas
+    const normalInput = document.getElementById('normalInput');
+    const continuousInput = document.getElementById('continuousInput');
+
+    if (tabName === 'continuous') {
+        // Hide normal input first
+        normalInput.style.display = 'none';
+        
+        // Show continuous input
+        continuousInput.style.display = 'block';
+        continuousInput.classList.remove('hidden');
+        continuousInput.classList.add('continuous-mode');
+        
+        // Stop normal mode listening if active
+        if (isListening && !continuousMode) {
+            toggleListening();
+        }
+    } else {
+        // Show normal input
+        normalInput.style.display = 'block';
+        normalInput.classList.remove('hidden');
+        
+        // Hide continuous input
+        continuousInput.style.display = 'none';
+        continuousInput.classList.add('hidden');
+        continuousInput.classList.remove('continuous-mode');
+        
+        // Stop continuous mode if active
+        if (continuousMode) {
+            stopContinuousListening();
+        }
+    }
+}
+
+// Start continuous listening
+function startContinuousListening() {
+    if (!apiKey) {
+        alert('Please configure your API key in settings first!');
+        toggleSettings();
+        return;
+    }
+
+    // Enable continuous mode
+    if (!continuousMode) {
+        continuousMode = true;
+        localStorage.setItem('continuous_mode', continuousMode);
+        
+        // Reinitialize recognition with continuous mode
+        recognition = initSpeechRecognition();
+    }
+
+    // Enable auto-restart
+    shouldAutoRestart = true;
+
+    // Start or resume listening
+    try {
+        // If already listening, don't start again
+        if (isListening) {
+            return;
+        }
+        
+        startListening();
+        recognition.start();
+        updateContinuousUI('listening');
+    } catch (e) {
+        console.error('Failed to start recognition:', e);
+        // If start fails, try reinitializing
+        recognition = initSpeechRecognition();
+        try {
+            startListening();
+            recognition.start();
+            updateContinuousUI('listening');
+        } catch (e2) {
+            console.error('Failed to restart recognition:', e2);
+            stopListening();
+            updateContinuousUI('stopped');
+        }
+    }
+}
+
+// Pause continuous listening
+function pauseContinuousListening() {
+    // Disable auto-restart
+    shouldAutoRestart = false;
+    
+    if (isListening) {
+        try {
+            recognition.stop();
+        } catch (e) {
+            console.log('Recognition already stopped');
+        }
+        stopListening();
+    }
+    
+    // Reinitialize recognition for clean resume
+    setTimeout(() => {
+        recognition = initSpeechRecognition();
+        updateContinuousUI('paused');
+    }, 100);
+}
+
+// Stop continuous listening
+function stopContinuousListening() {
+    // Disable auto-restart
+    shouldAutoRestart = false;
+    
+    if (isListening) {
+        try {
+            recognition.stop();
+        } catch (e) {
+            console.log('Recognition already stopped');
+        }
+    }
+    
+    stopListening();
+    continuousMode = false;
+    localStorage.setItem('continuous_mode', continuousMode);
+    
+    // Reinitialize recognition for normal mode
+    recognition = initSpeechRecognition();
+    
+    updateContinuousUI('stopped');
+    
+    // Clear transcript display
+    const transcriptDisplay = document.getElementById('continuousTranscript');
+    if (transcriptDisplay) {
+        transcriptDisplay.textContent = '';
+    }
+}
+
+// Update continuous mode UI
+function updateContinuousUI(state) {
+    const startBtn = document.getElementById('continuousStartBtn');
+    const pauseBtn = document.getElementById('continuousPauseBtn');
+    const stopBtn = document.getElementById('continuousStopBtn');
+    const statusText = document.getElementById('continuousStatusText');
+    const statusBadge = document.getElementById('statusBadge');
+
+    if (!startBtn || !pauseBtn || !stopBtn || !statusText) return;
+
+    switch (state) {
+        case 'listening':
+            startBtn.classList.add('hidden');
+            pauseBtn.classList.remove('hidden');
+            stopBtn.classList.remove('hidden');
+            statusText.textContent = 'Listening...';
+            if (statusBadge) statusBadge.classList.add('active');
+            break;
+        case 'paused':
+            startBtn.classList.remove('hidden');
+            startBtn.querySelector('span').textContent = 'Resume Listening';
+            pauseBtn.classList.add('hidden');
+            stopBtn.classList.remove('hidden');
+            statusText.textContent = 'Paused';
+            if (statusBadge) statusBadge.classList.remove('active');
+            break;
+        case 'stopped':
+            startBtn.classList.remove('hidden');
+            startBtn.querySelector('span').textContent = 'Start Listening';
+            pauseBtn.classList.add('hidden');
+            stopBtn.classList.add('hidden');
+            statusText.textContent = '';
+            if (statusBadge) statusBadge.classList.remove('active');
+            break;
+    }
+}
+
 // Initialize app
 document.addEventListener('DOMContentLoaded', () => {
     loadSettings();
     checkMicPermission();
     // Initialize speech recognition once on page load
     recognition = initSpeechRecognition();
+    
+    // Initialize continuous UI
+    updateContinuousUI('stopped');
 });
